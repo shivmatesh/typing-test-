@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Speed Test - 1 Minute</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #1a1a2e;
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* Header */
+        .header {
+            background: #16213e;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00d9ff;
+        }
+
+        .logo span {
+            color: #fff;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: #aaa;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #00d9ff;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Test Header */
+        .test-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .test-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .test-subtitle {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        /* Time Tabs */
+        .time-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .time-tab {
+            padding: 10px 25px;
+            background: #16213e;
+            border: 2px solid #2a2a4a;
+            border-radius: 8px;
+            color: #888;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .time-tab:hover {
+            border-color: #00d9ff;
+            color: #fff;
+        }
+
+        .time-tab.active {
+            background: #00d9ff;
+            border-color: #00d9ff;
+            color: #1a1a2e;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #16213e;
+            padding: 20px 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #00d9ff;
+        }
+
+        /* Typing Area */
+        .typing-area {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .text-display {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.4rem;
+            line-height: 2;
+            user-select: none;
+        }
+
+        .char {
+            padding: 2px 4px;
+            border-radius: 3px;
+            transition: all 0.1s;
+        }
+
+        .char.correct {
+            color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .char.incorrect {
+            color: #ff4757;
+            background: rgba(255, 71, 87, 0.1);
+            text-decoration: underline;
+        }
+
+        .char.current {
+            background: #00d9ff;
+            color: #1a1a2e;
+            animation: pulse 1s infinite;
+        }
+
+        .char.pending {
+            color: #555;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Hidden Input */
+        .hidden-input {
+            position: absolute;
+            opacity: 0;
+            top: 0;
+            left: 0;
+        }
+
+        /* Focus Overlay */
+        .focus-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(22, 33, 62, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .focus-overlay.hidden {
+            display: none;
+        }
+
+        .focus-message {
+            text-align: center;
+        }
+
+        .focus-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .focus-text {
+            font-size: 1.2rem;
+            color: #888;
+        }
+
+        .focus-hint {
+            font-size: 0.9rem;
+            color: #555;
+            margin-top: 10px;
+        }
+
+        /* Restart Button */
+        .restart-btn {
+            background: #00d9ff;
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .restart-btn:hover {
+            background: #00b8d9;
+            transform: translateY(-2px);
+        }
+
+        /* Results Modal */
+        .results-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .results-overlay.show {
+            display: flex;
+        }
+
+        .results-card {
+            background: #16213e;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .results-title {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: #00d9ff;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .result-box {
+            background: #1a1a2e;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .result-box.primary {
+            background: linear-gradient(135deg, #00d9ff 0%, #0099cc 100%);
+        }
+
+        .result-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .result-box.primary .result-label {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .result-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .result-box.primary .result-number {
+            color: #fff;
+        }
+
+        .accuracy-good {
+            color: #00ff88 !important;
+        }
+
+        .accuracy-average {
+            color: #ffc107 !important;
+        }
+
+        .accuracy-poor {
+            color: #ff4757 !important;
+        }
+
+        .wpm-message {
+            background: #1a1a2e;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .wpm-message.excellent {
+            border-left: 4px solid #00ff88;
+        }
+
+        .wpm-message.good {
+            border-left: 4px solid #00d9ff;
+        }
+
+        .wpm-message.average {
+            border-left: 4px solid #ffc107;
+        }
+
+        .wpm-message.poor {
+            border-left: 4px solid #ff4757;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: #00d9ff;
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #00b8d9;
+        }
+
+        .btn-secondary {
+            background: #2a2a4a;
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #3a3a5a;
+        }
+
+        /* Footer Info */
+        .footer-info {
+            text-align: center;
+            margin-top: 40px;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .footer-info a {
+            color: #00d9ff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">Type<span>Speed</span></div>
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#">Practice</a>
+            <a href="#">Tests</a>
+            <a href="#">Leaderboard</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Test Header -->
+        <div class="test-header">
+            <h1 class="test-title">Typing Speed Test</h1>
+            <p class="test-subtitle">Test your typing speed and accuracy</p>
+        </div>
+
+        <!-- Time Tabs -->
+        <div class="time-tabs">
+            <div class="time-tab active" data-time="1">1 Minute</div>
+            <div class="time-tab" data-time="3">3 Minutes</div>
+            <div class="time-tab" data-time="5">5 Minutes</div>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-label">Time</div>
+                <div class="stat-value" id="timer">60</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">WPM</div>
+                <div class="stat-value" id="wpm">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Accuracy</div>
+                <div class="stat-value" id="accuracy">100%</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Errors</div>
+                <div class="stat-value" id="errors">0</div>
+            </div>
+        </div>
+
+        <!-- Typing Area -->
+        <div class="typing-area" id="typingArea">
+            <div class="focus-overlay" id="focusOverlay" onclick="focusInput()">
+                <div class="focus-message">
+                    <div class="focus-icon">⌨️</div>
+                    <div class="focus-text">Click to start typing</div>
+                    <div class="focus-hint">or press any key to begin</div>
+                </div>
+            </div>
+
+            <div class="text-display" id="textDisplay"></div>
+            <input type="text" class="hidden-input" id="hiddenInput" autocomplete="off" spellcheck="false">
+        </div>
+
+        <!-- Restart Button -->
+        <button class="restart-btn" onclick="resetTest()">
+            🔄 Restart Test
+        </button>
+
+        <!-- Footer Info -->
+        <div class="footer-info">
+            <p>WPM is calculated based on correct characters typed. 5 characters = 1 word.</p>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div class="results-overlay" id="resultsOverlay">
+        <div class="results-card">
+            <h2 class="results-title">🎉 Test Complete!</h2>
+
+            <div class="results-grid">
+                <div class="result-box primary">
+                    <div class="result-label">WPM</div>
+                    <div class="result-number" id="resultWpm">0</div>
+                </div>
+                <div class="result-box">
+                    <div class="result-label">Accuracy</div>
+                    <div class="result-number" id="resultAccuracy">0%</div>
+                </div>
+                <div class="result-box">
+                    <div class="result-label">Characters</div>
+                    <div class="result-number" id="resultChars">0</div>
+                </div>
+                <div class="result-box">
+                    <div class="result-label">Errors</div>
+                    <div class="result-number" id="resultErrors">0</div>
+                </div>
+            </div>
+
+            <div class="wpm-message" id="wpmMessage"></div>
+
+            <div class="action-buttons">
+                <button class="btn-primary" onclick="resetTest()">Try Again</button>
+                <button class="btn-secondary" onclick="closeResults()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Paragraphs for typing test
+        const paragraphs = [
+            "The quick brown fox jumps over the lazy dog. This pangram contains every letter of the English alphabet at least once. Pangrams are often used for displaying typefaces, testing equipment, and developing skills in handwriting, calligraphy, and keyboarding.",
+            "Technology has revolutionized the way we communicate and work. From smartphones to artificial intelligence, innovations continue to shape our daily lives. The internet has connected people across the globe, making information accessible at our fingertips.",
+            "Reading is a fundamental skill that opens doors to knowledge and imagination. Books transport us to different worlds, introduce us to new ideas, and help us understand diverse perspectives. A good book can be a lifelong friend and teacher.",
+            "Nature provides us with endless beauty and resources. From towering mountains to vast oceans, the natural world inspires awe and wonder. Protecting our environment is crucial for future generations to enjoy the same wonders we experience today.",
+            "Music is a universal language that transcends cultural boundaries. It has the power to evoke emotions, bring people together, and express what words alone cannot. Whether classical, jazz, rock, or pop, music enriches our lives in countless ways.",
+            "Success is not final, failure is not fatal: it is the courage to continue that counts. Every challenge we face is an opportunity to grow stronger and wiser. Persistence and determination are the keys to achieving our goals and dreams.",
+            "The art of cooking combines science, creativity, and tradition. A well-prepared meal brings people together and creates lasting memories. From simple home-cooked dishes to elaborate feasts, food is an expression of love and culture.",
+            "Physical exercise is essential for maintaining a healthy body and mind. Regular activity strengthens muscles, improves cardiovascular health, and releases endorphins that boost mood. Finding an exercise routine you enjoy makes staying fit much easier.",
+            "Travel broadens our horizons and creates unforgettable experiences. Exploring new places exposes us to different cultures, cuisines, and ways of life. Whether near or far, every journey teaches us something new about the world and ourselves.",
+            "Education is the foundation of progress and personal growth. It empowers individuals to reach their full potential and contribute meaningfully to society. Lifelong learning keeps our minds sharp and adapts us to an ever-changing world."
+        ];
+
+        // State variables
+        let selectedTime = 1;
+        let timeLeft = 60;
+        let totalTime = 60;
+        let timerInterval = null;
+        let isRunning = false;
+        let isFinished = false;
+        let currentParagraph = "";
+        let currentCharIndex = 0;
+        let correctChars = 0;
+        let incorrectChars = 0;
+        let totalTyped = 0;
+
+        // DOM Elements
+        const textDisplay = document.getElementById('textDisplay');
+        const hiddenInput = document.getElementById('hiddenInput');
+        const focusOverlay = document.getElementById('focusOverlay');
+        const timerEl = document.getElementById('timer');
+        const wpmEl = document.getElementById('wpm');
+        const accuracyEl = document.getElementById('accuracy');
+        const errorsEl = document.getElementById('errors');
+        const resultsOverlay = document.getElementById('resultsOverlay');
+
+        // Initialize
+        function init() {
+            setupTimeTabs();
+            resetTest();
+            setupEventListeners();
+        }
+
+        function setupTimeTabs() {
+            document.querySelectorAll('.time-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.time-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    selectedTime = parseInt(tab.dataset.time);
+                    totalTime = selectedTime * 60;
+                    resetTest();
+                });
+            });
+        }
+
+        function getRandomParagraph() {
+            return paragraphs[Math.floor(Math.random() * paragraphs.length)];
+        }
+
+        function renderText() {
+            textDisplay.innerHTML = '';
+            for (let i = 0; i < currentParagraph.length; i++) {
+                const span = document.createElement('span');
+                span.className = 'char pending';
+                span.textContent = currentParagraph[i];
+                textDisplay.appendChild(span);
+            }
+        }
+
+        function updateDisplay() {
+            const chars = textDisplay.querySelectorAll('.char');
+            const input = hiddenInput.value;
+
+            chars.forEach((char, index) => {
+                char.classList.remove('correct', 'incorrect', 'current', 'pending');
+
+                if (index < input.length) {
+                    if (input[index] === currentParagraph[index]) {
+                        char.classList.add('correct');
+                    } else {
+                        char.classList.add('incorrect');
+                    }
+                } else if (index === input.length) {
+                    char.classList.add('current');
+                } else {
+                    char.classList.add('pending');
+                }
+            });
+
+            // Scroll current char into view
+            const currentChar = chars[currentCharIndex];
+            if (currentChar) {
+                const display = textDisplay.parentElement;
+                const charTop = currentChar.offsetTop;
+                const displayTop = display.scrollTop;
+                const displayHeight = display.clientHeight;
+
+                if (charTop < displayTop || charTop > displayTop + displayHeight - 50) {
+                    currentChar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+
+            // Update stats
+            totalTyped = input.length;
+            correctChars = 0;
+            incorrectChars = 0;
+
+            for (let i = 0; i < input.length; i++) {
+                if (input[i] === currentParagraph[i]) {
+                    correctChars++;
+                } else {
+                    incorrectChars++;
+                }
+            }
+
+            const timeElapsed = totalTime - timeLeft;
+            const wpm = timeElapsed > 0 ? Math.round((correctChars / 5) / (timeElapsed / 60)) : 0;
+            const accuracy = totalTyped > 0 ? Math.round((correctChars / totalTyped) * 100) : 100;
+
+            wpmEl.textContent = wpm;
+            accuracyEl.textContent = accuracy + '%';
+            errorsEl.textContent = incorrectChars;
+
+            // Color code accuracy
+            accuracyEl.classList.remove('accuracy-good', 'accuracy-average', 'accuracy-poor');
+            if (accuracy >= 95) {
+                accuracyEl.classList.add('accuracy-good');
+            } else if (accuracy >= 85) {
+                accuracyEl.classList.add('accuracy-average');
+            } else {
+                accuracyEl.classList.add('accuracy-poor');
+            }
+        }
+
+        function startTest() {
+            if (isRunning) return;
+
+            isRunning = true;
+            isFinished = false;
+            focusOverlay.classList.add('hidden');
+            hiddenInput.focus();
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    endTest();
+                }
+            }, 1000);
+        }
+
+        function endTest() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isFinished = true;
+            hiddenInput.blur();
+
+            const wpm = Math.round((correctChars / 5) / (totalTime / 60));
+            const accuracy = totalTyped > 0 ? Math.round((correctChars / totalTyped) * 100) : 100;
+
+            // Update results
+            document.getElementById('resultWpm').textContent = wpm;
+            document.getElementById('resultAccuracy').textContent = accuracy + '%';
+            document.getElementById('resultChars').textContent = `${correctChars}/${totalTyped}`;
+            document.getElementById('resultErrors').textContent = incorrectChars;
+
+            // WPM message
+            const wpmMessage = document.getElementById('wpmMessage');
+            if (wpm >= 80) {
+                wpmMessage.textContent = '🏆 Excellent! You\'re a typing master!';
+                wpmMessage.className = 'wpm-message excellent';
+            } else if (wpm >= 50) {
+                wpmMessage.textContent = '👍 Good job! Above average typing speed.';
+                wpmMessage.className = 'wpm-message good';
+            } else if (wpm >= 30) {
+                wpmMessage.textContent = '📚 Average speed. Keep practicing!';
+                wpmMessage.className = 'wpm-message average';
+            } else {
+                wpmMessage.textContent = '💪 Keep practicing! You\'ll improve.';
+                wpmMessage.className = 'wpm-message poor';
+            }
+
+            resultsOverlay.classList.add('show');
+        }
+
+        function resetTest() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isFinished = false;
+            timeLeft = totalTime;
+            currentCharIndex = 0;
+            totalTyped = 0;
+            correctChars = 0;
+            incorrectChars = 0;
+
+            currentParagraph = getRandomParagraph();
+            renderText();
+
+            hiddenInput.value = '';
+            timerEl.textContent = timeLeft;
+            wpmEl.textContent = '0';
+            accuracyEl.textContent = '100%';
+            errorsEl.textContent = '0';
+            accuracyEl.classList.remove('accuracy-good', 'accuracy-average', 'accuracy-poor');
+
+            focusOverlay.classList.remove('hidden');
+            resultsOverlay.classList.remove('show');
+        }
+
+        function focusInput() {
+            if (!isFinished) {
+                hiddenInput.focus();
+                startTest();
+            }
+        }
+
+        function closeResults() {
+            resultsOverlay.classList.remove('show');
+        }
+
+        function setupEventListeners() {
+            hiddenInput.addEventListener('input', () => {
+                if (!isRunning && !isFinished) {
+                    startTest();
+                }
+                updateDisplay();
+
+                // Check if paragraph is complete
+                if (hiddenInput.value.length >= currentParagraph.length) {
+                    // Load new paragraph
+                    currentParagraph = getRandomParagraph();
+                    renderText();
+                    hiddenInput.value = '';
+                    currentCharIndex = 0;
+                } else {
+                    currentCharIndex = hiddenInput.value.length;
+                }
+            });
+
+            // Click on typing area to focus
+            document.getElementById('typingArea').addEventListener('click', (e) => {
+                if (e.target.id === 'typingArea' || e.target.id === 'textDisplay') {
+                    focusInput();
+                }
+            });
+
+            // Keyboard shortcut to restart
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' || (e.ctrlKey && e.key === 'r')) {
+                    resetTest();
+                }
+            });
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
